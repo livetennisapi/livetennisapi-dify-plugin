@@ -250,6 +250,22 @@ def main() -> int:
         check(len(text) > 80, f"{name} (403): message is too terse to act on")
         print(f"  {name:18s} reason={payload.get('reason')} :: {text.splitlines()[0][:72]}")
 
+    # 6b. The plan in the message comes from the 403 body, never the SDK's
+    # path table. The published SDK still maps /rankings to PRO.
+    phase("6b. tier wall - the message names the plan the API names, or none")
+    stub.rules = {"/rankings": (403, {"error": "upgrade_required", "upgrade_tier": "ultra"})}
+    text, payload = invoke("get_rankings", KEY, {"system": "atp"})
+    check(payload.get("required_tier") == "ULTRA", f"403 ultra: required_tier {payload.get('required_tier')!r}")
+    check("requires the ULTRA plan" in text, "403 ultra: message does not name ULTRA")
+    check("requires the PRO plan" not in text, "403 ultra: message names the SDK's stale PRO")
+    print(f"  named plan relayed: {text.splitlines()[0][:72]}")
+
+    stub.rules = {"/rankings": 403}
+    text, payload = invoke("get_rankings", KEY, {"system": "atp"})
+    check(payload.get("required_tier") is None, f"403 bare: required_tier {payload.get('required_tier')!r}")
+    check("requires a higher plan" in text, "403 bare: message should say a higher plan")
+    print(f"  bare 403 relayed: {text.splitlines()[0][:72]}")
+
     # 7. The other expected states, none of which may raise.
     for status_code, reason, label in (
         (401, "unauthorized", "rejected key"),

@@ -46,11 +46,15 @@ PRICING_URL = "https://livetennisapi.com/#pricing"
 
 #: What each plan unlocks, phrased for a model to relay when a tier wall answers.
 TIER_TABLE = (
-    "Tiers: FREE = live and upcoming matches, scores, players, fixtures; "
-    "BASIC adds completed results, head-to-head and the 1968-2022 results archive; "
-    "PRO adds ranking tables and embeds market prices in a match detail; "
-    "ULTRA adds match statistics and embeds model analysis in a match detail."
+    "Tiers: FREE has live and upcoming matches, scores, players and fixtures. "
+    "BASIC adds completed results, head-to-head and the 1968-2022 results archive. "
+    "PRO is the BASIC data with 10,000 calls a day and 300 a minute. "
+    "ULTRA adds ranking tables, match statistics, and the market prices and model "
+    "analysis in a match detail."
 )
+
+#: The plans a 403 body may name in ``upgrade_tier``.
+PLANS = ("FREE", "BASIC", "PRO", "ULTRA")
 
 REQUEST_TIMEOUT = 30.0
 
@@ -377,6 +381,20 @@ def required_id(value: Any) -> int | None:
 # -- results ------------------------------------------------------------------
 
 
+def named_plan(body: Any) -> str | None:
+    """The plan a 403 body names in ``upgrade_tier``, upper-cased.
+
+    The value is read case-insensitively and kept only when it is a known plan.
+    """
+    if not isinstance(body, Mapping):
+        return None
+    value = body.get("upgrade_tier")
+    if not isinstance(value, str):
+        return None
+    plan = value.strip().upper()
+    return plan if plan in PLANS else None
+
+
 def ok(message: str, **data: Any) -> dict[str, Any]:
     """A result that carried data."""
     return {"ok": True, "message": message, **data}
@@ -419,10 +437,9 @@ def run_tool(
     ``ok()`` or ``fail()``.
 
     The ``UpgradeRequired`` branch is the point of this function. The API
-    answers a tier wall with a bare ``403 {"error": "upgrade_required"}``; the
-    SDK infers which tier the endpoint needs, and this turns that into a
-    sentence a model can relay to the user rather than a status code it will
-    guess about.
+    answers a tier wall with ``403 {"error": "upgrade_required"}`` and names the
+    plan in ``upgrade_tier``. This turns that into a sentence a model can relay
+    to the user rather than a status code it will guess about.
 
     Nothing here re-raises. A Dify workflow node that raises stops the flow,
     and none of these states is worth stopping a flow over.
@@ -434,17 +451,18 @@ def run_tool(
     try:
         return body(client)
     except UpgradeRequired as exc:
-        # The API answers a tier wall with a bare 403 and the SDK infers the
-        # tier where it can. When it cannot, the sentence must still read as
-        # English -- "requires the a higher plan" is what a naive f-string
-        # interpolation of the fallback produces.
-        needed = f"the {exc.required_tier} plan" if exc.required_tier else "a higher plan"
+        # The plan comes from the API's own answer. The SDK's required_tier is
+        # not used: published SDK releases fill it from a path table that can
+        # be out of date. When the body names no plan, the sentence must still
+        # read as English, so it says "a higher plan".
+        plan = named_plan(exc.body)
+        needed = f"the {plan} plan" if plan else "a higher plan"
         return fail(
             f"This data requires {needed}, and the configured API key is on a lower "
             f"tier. Nothing is wrong with the key - the endpoint is simply not included in "
             f"the current plan. Upgrade at {PRICING_URL}\n\n{TIER_TABLE}",
             "upgrade_required",
-            required_tier=exc.required_tier,
+            required_tier=plan,
         )
     except Unauthorized:
         return fail(

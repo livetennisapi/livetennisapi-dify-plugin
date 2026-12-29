@@ -5,8 +5,8 @@ identity:
     en_US: "Ranking table"
 description:
   human:
-    en_US: "The published ranking table for one system - ATP, WTA, or an ITF circuit - in rank order, optionally as of a past date. Requires the PRO plan or higher."
-  llm: "The full published ranking table for one system in rank order - the newest ranking week at or before as_of (omit as_of for the latest). system is one of atp, wta, itf_jt (juniors), itf_mt (men's ITF World Tennis Tour), itf_wt (women's). Rows carry player_name as published, so the table has no holes even for players outside the API's roster (their player_id is null). ATP/WTA history goes back through past weeks; ITF history begins 2026-07-29. UTR has no table - it is a rating, not a ranking. For one current player's rank, get_player is cheaper and works on the free plan. Requires the PRO plan or higher - on a lower plan the tool returns reason=upgrade_required, not an error."
+    en_US: "The published ranking table for one system - ATP, WTA, or an ITF circuit - in rank order, optionally as of a past date. Requires the ULTRA plan."
+  llm: "The full published ranking table for one system in rank order - the newest ranking week at or before as_of (omit as_of for the latest). system is one of atp, wta, itf_jt (juniors), itf_mt (men's ITF World Tennis Tour), itf_wt (women's). Rows carry player_name as published, so the table has no holes even for players outside the API's roster (their player_id is null). ATP/WTA history goes back through past weeks; ITF history begins 2026-07-29. UTR has no table - it is a rating, not a ranking. For one current player's rank, get_player is cheaper and works on the free plan. Requires the ULTRA plan. On a lower plan the tool returns reason=upgrade_required, not an error."
 output_schema:
   type: object
   properties:

@@ -58,12 +58,13 @@ the plan, never an exception.
 | `get_archive_matches` | `GET /history/archive/matches` | BASIC | Search the 1968–2022 results archive |
 | `get_archive_players` | `GET /history/archive/players` | BASIC | Archive player bios and career-high ranks |
 | `get_archive_career` | `GET /history/archive/career` | BASIC | One player's career aggregates over the archive |
-| `get_rankings` | `GET /rankings` | PRO | The published ranking table for one system, optionally as of a past date |
+| `get_rankings` | `GET /rankings` | ULTRA³ | The published ranking table for one system, optionally as of a past date |
 | `get_match_statistics` | `GET /matches/{id}/statistics` | ULTRA | In-play statistics — aces, serve split, hold/break percentages |
 
 ¹ `status=completed` needs BASIC or higher; live and upcoming are FREE.
-² The embedded `market` block appears at PRO, the `analysis` block at ULTRA; on
-lower plans those blocks are simply absent, which is not an error.
+² The embedded `market` and `analysis` blocks appear at ULTRA³. On lower plans
+they are simply absent, which is not an error.
+³ ULTRA since 30 December 2026. A Pro subscription that was active when the change took effect keeps these while it runs.
 
 `get_matches` takes `status` (`live`, the default, `upcoming` or `completed`),
 an optional `tour` (`atp`, `wta`, `challenger`, `itf`, `juniors`) and a `limit`
@@ -118,8 +119,10 @@ Limits are per plan and enforced by the API:
 | PRO | 300 | 10,000 | $29.99/mo |
 | ULTRA | 600 | 500,000 | $99.99/mo |
 
-On the free tier's 100 requests per day, poll no faster than every 15 minutes;
-an always-on dashboard should run on BASIC or higher. When the daily quota is
+PRO is the BASIC data with 10,000 calls a day and 300 a minute.
+
+On the free tier's 100 requests per day, poll no faster than every 15 minutes.
+Live scores pushed to a site or app are an ULTRA use. When the daily quota is
 exhausted the tools return the absolute instant it resets (`resets_at`) — the
 reset is derived from a local midnight, so trust the timestamp rather than
 assuming a time of day.
@@ -134,6 +137,15 @@ right now", "who plays tomorrow on the WTA tour", "what's the Sinner–Alcaraz
 head-to-head", "who was world number 1 in July".
 
 **In a Workflow.** Read the JSON output and branch on `ok`, then on `reason`.
+
+## Changes in 0.0.7
+
+- `get_rankings` and the `market` block in `get_match` need ULTRA. They
+  moved from PRO to ULTRA on 30 December 2026. A Pro subscription that was
+  active when the change took effect keeps these while it runs.
+- The tier wall names the plan the API names. The message and
+  `required_tier` come from the API's answer. When it names no plan, the
+  message says "a higher plan".
 
 ## Changes in 0.0.6
 
