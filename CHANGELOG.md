@@ -3,6 +3,21 @@
 All notable changes to the Live Tennis API Dify plugin. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.7] - 2026-12-30
+
+### Changed
+- `get_rankings` and the `market` block in `get_match` need ULTRA. The rankings
+  listing and market prices moved from PRO to ULTRA on 30 December 2026. A Pro
+  subscription that was active when the change took effect keeps these while it runs.
+- PRO is the BASIC data with 10,000 calls a day and 300 a minute. The tier
+  summary in a tier-wall message says so.
+- The tier-wall message and `required_tier` come from the API's 403 answer
+  (`upgrade_tier`), not from the SDK's path table. When the answer names no
+  plan, the message says "a higher plan" and `required_tier` is null.
+
+### Removed
+- The listing line that put an always-on dashboard on BASIC.
+
 ## [0.0.6] — 2026-08-07
 
 ### Added

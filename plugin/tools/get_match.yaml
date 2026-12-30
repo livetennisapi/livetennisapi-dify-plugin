@@ -5,8 +5,8 @@ identity:
     en_US: "Match detail"
 description:
   human:
-    en_US: "Full detail for one match by id: players, score, surface, round and status. Includes market prices on PRO and model analysis on ULTRA."
-  llm: "Full detail for one match by id: players, score, surface, round and status. Includes market prices on PRO and model analysis on ULTRA."
+    en_US: "Full detail for one match by id: players, score, surface, round and status. Includes market prices and model analysis on ULTRA."
+  llm: "Full detail for one match by id: players, score, surface, round and status. Includes market prices and model analysis on ULTRA."
 output_schema:
   type: object
   properties:
@@ -75,7 +75,7 @@ output_schema:
     market:
       type: object
       nullable: true
-      description: Match-winner market. Requires the PRO plan; absent otherwise.
+      description: Match-winner market. Requires the ULTRA plan. Absent otherwise.
       properties:
         question:
           type: string
