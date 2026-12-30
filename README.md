@@ -1,7 +1,19 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/livetennisapi/.github/main/profile/banner.jpg" alt="Live Tennis API" width="640">
+
 # livetennisapi-dify-plugin
+
+**[Dify](https://dify.ai) plugin for the [Live Tennis API](https://livetennisapi.com).**
 
 [![CI](https://github.com/livetennisapi/livetennisapi-dify-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/livetennisapi/livetennisapi-dify-plugin/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[**Website**](https://livetennisapi.com) · [**Documentation**](https://docs.livetennisapi.com) · [**Pricing**](https://livetennisapi.com/pricing) · [**Get a free API key**](https://livetennisapi.com/subscribe/free)
+
+</div>
+
+---
 
 The Live Tennis API plugin for [Dify](https://dify.ai) — live scores,
 schedules, players, fixtures, rankings, head-to-head and a 1968–2022 results
